@@ -1,0 +1,77 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{url}
+
+% Draft-only writing areas. Replace each \writingarea with your text, table,
+% or figure and remove the command before submitting the final report.
+\newcommand{\writingarea}[2]{%
+  \par\medskip\noindent
+  \fbox{\begin{minipage}[t][#1][t]{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}
+    \color{gray}\itshape #2\par\vfill
+  \end{minipage}}\par\medskip
+}
+
+\begin{document}
+\title{Predicting Restaurant Protein Consumption with Machine Learning}
+\author{
+\IEEEauthorblockN{Elijah Parks}
+\IEEEauthorblockA{University of North Carolina at Charlotte\\
+Student ID: [enter Elijah's ID]}
+\and
+\IEEEauthorblockN{Gabriel Almodovar}
+\IEEEauthorblockA{University of North Carolina at Charlotte\\
+Student ID: 801296062}
+}
+\maketitle
+
+% ===== DRAFT SPACE: ABSTRACT =====
+\begin{abstract}
+\writingarea{0.60in}{WRITE ABSTRACT HERE}
+\end{abstract}
+
+\begin{IEEEkeywords}
+demand forecasting, food waste, gradient-boosted decision trees, convolutional neural network, gated recurrent unit
+\end{IEEEkeywords}
+
+\section{Introduction and Motivation}
+Restaurant employees must decide how much food to prepare before customers order it. Preparing too much can increase food waste and cost, while preparing too little can make it harder to meet demand. At the Chick-fil-A location studied here, the Automated Holding Assistant and a breading iPad provide batch estimates based on historical sales, but employees still have to judge how much product to make. This project asks whether machine learning models can make more accurate short-interval estimates of protein consumption.
+
+We focus on filets, nuggets, spicy filets, and strips. These products are prepared in batches, so a useful forecast should follow changes across the day as well as differences between weekdays. The available sales reports give counts in 15-minute intervals. We combine these records with calendar and weather information to compare three models: a gradient-boosted decision tree (GBDT), a convolutional neural network (CNN), and a gated recurrent unit (GRU). Lower prediction error would support better preparation decisions, although the sales data alone cannot establish a reduction in actual food waste.
+
+\section{Approach}
+The input begins as human-readable sales reports. We remove formatting and empty rows, align the time intervals, apply quantity multipliers where necessary, and combine related menu items into one count for each protein. Each observation is then paired with its time of day, day of week, week of year, distance to a holiday, and recorded temperature, apparent temperature, and precipitation. Sine and cosine representations of time and weekday provide additional ways for the models to learn recurring patterns.
+
+We train a separate model for each protein. The GBDT learns decision-tree rules from the tabular features; the CNN applies one-dimensional convolutions to its standardized input; and the GRU processes the standardized input through recurrent units. The current notebook feeds one feature row per observation to each neural model. Its CNN uses a convolution with kernel size one, and its GRU receives a sequence of length one. Accordingly, these implementations compare model types on the available features but do not yet test how the CNN or GRU learns from a history of earlier sales intervals.
+
+For the current comparison, the same seeded random 80/20 train--test split and matched test targets are used across the models. Scaling parameters for the neural networks are fitted to training data. A training-set mean predictor provides the baseline. We compare predictions with mean absolute error (MAE) and root mean squared error (RMSE), report results by protein, and inspect plots for errors at low and high sales levels. The random split evaluates held-out observations within the sampled period; a chronological split is still needed to assess forecasts for later weeks.
+
+% ===== DRAFT SPACE: DATASET AND TRAINING SETUP =====
+\section{Dataset and Training Setup}
+\writingarea{1.15in}{WRITE HERE}
+
+\writingarea{1.00in}{WRITE HERE}
+
+% ===== DRAFT SPACE: RESULTS AND ANALYSIS =====
+\section{Results and Analysis}
+\writingarea{1.45in}{INSERT RESULTS HERE}
+
+\writingarea{1.00in}{WRITE HERE}
+
+\section{Lessons Learned}
+The models did not perform equally across proteins. In the current notebook, GBDT has the lowest MAE for all four proteins and the lowest RMSE for three, while the GRU has the lowest RMSE for strips. This shows why it is useful to evaluate each protein separately instead of selecting one architecture on the basis of its name or complexity. All three learned useful relationships compared with the training-mean baseline, but their error levels still vary by product.
+
+Time of day is especially important in the feature analysis, while additional weather variables do not automatically improve a forecast. Some inputs also move together: apparent temperature and time of year may reflect related seasonal changes. Feature-importance scores therefore show which inputs a fitted model used, but they do not prove that a variable caused a change in demand. The prediction plots also show that unusual peaks are harder to capture; a low average error does not mean every production decision will be accurate.
+
+The current evaluation has two practical limits. Randomly splitting intervals can place observations from the same day or week in both training and test sets, so its results do not demonstrate performance on future weeks. Also, the one-step CNN and GRU inputs do not give those models a sales history to learn across time. A next experiment should hold out later weeks, construct verified multi-interval sequences without crossing store closures, and compare the models on that same future period. Measuring actual waste reduction would additionally require production and waste records.
+
+\section*{Project Repository}
+\url{https://github.com/eparks8/ecgr-5105-predictive-consumption}
+
+% Add cited external literature here only if the final report includes such claims.
+% \begin{thebibliography}{00}
+% \bibitem{example} Author, ``Title,'' venue, year.
+% \end{thebibliography}
+\end{document}
